@@ -9,7 +9,8 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/build/src"
-MOSS_ROOT="$(cd "${SCRIPT_DIR}/../moss" && pwd)"
+# moss-drive is a sibling of moss modules, both under /workspace/moss/
+MOSS_ROOT="${SCRIPT_DIR}/.."
 MEXEM_BIN="${MOSS_ROOT}/mexem/build/mexem"
 CONFIG_FILE="${SCRIPT_DIR}/config/moss_drive.json"
 
