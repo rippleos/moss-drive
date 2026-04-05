@@ -1,0 +1,127 @@
+{
+  "launch": {
+    "name": "moss_drive",
+    "version": "1.0.0",
+    "domain_id": "0",
+    "log_level": "info",
+    "respawn": true,
+    "respawn_delay_ms": 1000,
+    "respawn_max_attempts": 3,
+    "nodes": [
+      {
+        "name": "perception_node",
+        "executable": "./build/src/perception_node/perception_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "perception",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "high",
+        "depends_on": [],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      },
+      {
+        "name": "localization_node",
+        "executable": "./build/src/localization_node/localization_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "localization",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "high",
+        "depends_on": [],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      },
+      {
+        "name": "planning_node",
+        "executable": "./build/src/planning_node/planning_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "planning",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "high",
+        "depends_on": ["perception_node", "localization_node"],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      },
+      {
+        "name": "control_node",
+        "executable": "./build/src/control_node/control_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "control",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "high",
+        "depends_on": ["planning_node"],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      },
+      {
+        "name": "safety_monitor_node",
+        "executable": "./build/src/safety_monitor_node/safety_monitor_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "safety_monitor",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "high",
+        "depends_on": ["perception_node", "localization_node", "control_node"],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      },
+      {
+        "name": "visualization_node",
+        "executable": "./build/src/visualization_node/visualization_node",
+        "arguments": [],
+        "env": {
+          "NODE_NAME": "visualization",
+          "SIMULATION_MODE": "true"
+        },
+        "priority": "medium",
+        "depends_on": ["perception_node", "localization_node", "planning_node", "control_node"],
+        "health_check": {
+          "enabled": true,
+          "type": "process",
+          "interval_ms": 1000,
+          "timeout_ms": 5000,
+          "restart_on_failure": true,
+          "max_restarts": 3
+        }
+      }
+    ]
+  }
+}

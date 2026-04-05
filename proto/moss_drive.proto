@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package moss_drive;
+
+import "header.proto";
+
+// ============================================================
+// Topic Messages
+// ============================================================
+
+// /perception/objects - 检测到的障碍物列表
+message DetectedObjects {
+    Header header = 1;
+    repeated Object objects = 2;
+    float detection_confidence = 3;
+}
+
+// /perception/lanes - 车道线
+message LaneMarkings {
+    Header header = 1;
+    repeated LaneLine left_lane = 2;
+    repeated LaneLine right_lane = 3;
+    float lane_confidence = 4;
+}
+
+// /localization/pose - 车辆位姿
+message VehiclePose {
+    Header header = 1;
+    double x = 2;                // UTM X (m)
+    double y = 3;                // UTM Y (m)
+    double z = 4;                // 高度 (m)
+    float roll = 5;           // 横滚角 (rad)
+    float pitch = 6;          // 俯仰角 (rad)
+    float yaw = 7;            // 偏航角 (rad)
+    float velocity = 8;       // 速度 (m/s)
+    double latitude = 9;       // 纬度
+    double longitude = 10;     // 经度
+}
+
+// /planning/trajectory - 规划轨迹
+message Trajectory {
+    Header header = 1;
+    repeated Waypoint waypoints = 2;
+    TrajectoryType type = 3;
+    float planning_time_ms = 4;
+}
+
+// /control/cmd - 车辆控制指令
+message ControlCommand {
+    Header header = 1;
+    float throttle = 2;       // 油门 0.0~1.0
+    float brake = 3;          // 刹车 0.0~1.0
+    float steering = 4;        // 方向盘 -1.0~1.0 (左负右正)
+    uint32 gear = 5;            // 挡位 1=P, 2=R, 3=N, 4=D
+    bool  hazard_lights = 6;     // 双闪
+}
+
+// /safety/status - 安全状态
+message SafetyStatus {
+    Header header = 1;
+    bool emergency_brake = 2;    // 紧急制动触发
+    bool collision_warning = 3;  // 碰撞预警
+    float time_to_collision = 4;  // TTC (s)
+    float distance_to_obstacle = 5; // 到障碍物距离 (m)
+    uint32 warning_level = 6;    // 告警等级 0=正常, 1=注意, 2=警告, 3=紧急
+    string description = 7;      // 告警描述
+}
+
+// ============================================================
+// Service Messages
+// ============================================================
+
+// /config/get - 获取配置
+message ConfigGetRequest {
+    string key = 1;
+}
+
+message ConfigGetResponse {
+    bool success = 1;
+    string value = 2;
+    string error = 3;
+}
+
+// /config/set - 设置配置
+message ConfigSetRequest {
+    string key = 1;
+    string value = 2;
+}
+
+message ConfigSetResponse {
+    bool success = 1;
+    string error = 2;
+}
+
+// ============================================================
+// Action Messages
+// ============================================================
+
+// /config/reload - 重载配置 (Action)
+message ConfigReloadGoal {
+    string config_file = 1;
+}
+
+message ConfigReloadFeedback {
+    uint32 progress = 1;
+    string status = 2;
+}
+
+message ConfigReloadResult {
+    bool success = 1;
+    uint32 items_reloaded = 2;
+    string error = 3;
+}

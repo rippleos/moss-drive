@@ -1,0 +1,194 @@
+# MOSS-Drive Launch Configuration
+# 
+# This file defines how to start the MOSS-Drive autonomous driving system.
+# Use with: mlaunch -c moss_drive.launch
+
+# Launch order matters - dependencies must be started first
+
+launch:
+  # ============================================================================
+  # Phase 1: Foundation Services (start first, independent)
+  # ============================================================================
+  
+  - name: config_server
+    component: config_server
+    launch_type: process
+    args:
+      - --config
+      - ./config/config_server.yaml
+    wait_for: startup_complete
+    timeout_ms: 5000
+  
+  # ============================================================================
+  # Phase 2: Core Middleware (parallel start)
+  # ============================================================================
+  
+  - name: mlog
+    component: mlog
+    launch_type: process
+    args:
+      - --config
+      - ./config/mlog.yaml
+    wait_for: startup_complete
+    dependencies: []
+    
+  - name: mdds_discovery_server
+    component: mdds_discovery_server
+    launch_type: process
+    args:
+      - -p
+      - "7400"
+    wait_for: startup_complete
+    dependencies: []
+
+  - name: mdds
+    component: mdds
+    launch_type: library
+    wait_for: startup_complete
+    dependencies: [mdds_discovery_server]
+    
+  - name: msafety
+    component: msafety
+    launch_type: process
+    args:
+      - --config
+      - ./config/safety.yaml
+    wait_for: startup_complete
+    dependencies: [mlog]
+    
+  # ============================================================================
+  # Phase 3: Communication Middleware
+  # ============================================================================
+  
+  - name: mcom
+    component: mcom
+    launch_type: process
+    wait_for: startup_complete
+    dependencies: [mdds, mlog]
+    
+  - name: mrouting
+    component: mrouting
+    launch_type: process
+    dependencies: [msomeip, mshm, mcom]
+    
+  # ============================================================================
+  # Phase 4: Perception Nodes (can start in parallel)
+  # ============================================================================
+  
+  - name: localization_node
+    component: localization_node
+    launch_type: process
+    launch_group: perception
+    dependencies: [mcom, mlog]
+    
+  - name: perception_node
+    component: perception_node
+    launch_type: process
+    launch_group: perception
+    dependencies: [mcom, mlog]
+    
+  # ============================================================================
+  # Phase 5: Planning & Control
+  # ============================================================================
+  
+  - name: planning_node
+    component: planning_node
+    launch_type: process
+    dependencies: 
+      - mcom
+      - mlog
+      - perception_node
+      - localization_node
+      
+  - name: control_node
+    component: control_node
+    launch_type: process
+    dependencies:
+      - mcom
+      - mlog
+      - planning_node
+      
+  # ============================================================================
+  # Phase 6: Safety & Visualization
+  # ============================================================================
+  
+  - name: safety_monitor_node
+    component: safety_monitor_node
+    launch_type: process
+    dependencies:
+      - mcom
+      - mlog
+      - msafety
+      - perception_node
+      - localization_node
+      - control_node
+      
+  - name: visualization_node
+    component: visualization_node
+    launch_type: process
+    launch_group: visualization
+    dependencies:
+      - mcom
+      - mlog
+      - mvisual
+      - perception_node
+      - localization_node
+      - planning_node
+      - control_node
+
+# ============================================================================
+# Launch Groups (can be started/stopped together)
+# ============================================================================
+
+launch_groups:
+  
+  perception:
+    - localization_node
+    - perception_node
+    
+  planning_control:
+    - planning_node
+    - control_node
+    
+  visualization:
+    - visualization_node
+    
+  full_system:
+    - config_server
+    - mlog
+    - mdds
+    - msafety
+    - mcom
+    - mrouting
+    - localization_node
+    - perception_node
+    - planning_node
+    - control_node
+    - safety_monitor_node
+    - visualization_node
+
+# ============================================================================
+# Global Settings
+# ============================================================================
+
+settings:
+  
+  # Startup timeout (ms) - how long to wait for each component
+  startup_timeout_ms: 10000
+  
+  # Health check interval (ms)
+  health_check_interval_ms: 1000
+  
+  # Restart policy
+  restart_on_failure: true
+  max_restart_attempts: 3
+  restart_delay_ms: 1000
+  
+  # Logging
+  log_level: info
+  log_to_file: true
+  log_dir: ./logs
+  
+  # Signal handling
+  shutdown_timeout_ms: 5000
+  force_kill_after_ms: 3000

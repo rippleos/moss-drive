@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.15)
+project(safety_monitor_node)
+
+set(SOURCES node_main.cpp)
+add_executable(safety_monitor_node ${SOURCES})
+
+if(MOSS_AVAILABLE)
+    target_link_libraries(safety_monitor_node
+        Threads::Threads
+        mcom::mcom
+        mshm::mshm
+        mdds::mdds
+        mruntime::mruntime
+        mlog::mlog
+        moss_drive_proto
+        protobuf::libprotobuf
+    )
+else()
+    target_link_libraries(safety_monitor_node
+        Threads::Threads
+        shared_data
+    )
+endif()
+
+install(TARGETS safety_monitor_node RUNTIME DESTINATION bin)

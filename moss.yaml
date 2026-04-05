@@ -1,0 +1,95 @@
+# MOSS-Drive Project Manifest
+# Top-level build configuration for autonomous driving application
+
+name: moss-drive
+description: MOSS Autonomous Driving Application
+version: "1.0.0"
+
+# Global build options
+build_options: ./build_options.yaml
+
+settings:
+  build_root: ./build
+  install_root: ./dist
+  cache_dir: .moss/cache
+
+# Components - MOSS libraries needed
+components:
+
+  # ===== MOSS Core Libraries =====
+  
+  - name: mshm
+    path: /mnt/data/workspace/moss/mshm
+
+  - name: msafety
+    path: /mnt/data/workspace/moss/msafety
+
+  - name: mlog
+    path: /mnt/data/workspace/moss/mlog
+
+  - name: config_server
+    path: /mnt/data/workspace/moss/config_server
+
+  # ===== Middleware =====
+  
+  - name: mdds
+    path: /mnt/data/workspace/moss/mdds
+
+  - name: mcom
+    path: /mnt/data/workspace/moss/mcom
+
+  - name: mruntime
+    path: /mnt/data/workspace/moss/mruntime
+
+  # ===== Routing =====
+  
+  - name: msomeip
+    path: /mnt/data/workspace/moss/msomeip
+
+  - name: mrouting
+    path: /mnt/data/workspace/moss/mrouting
+
+  # ===== Application Components =====
+  
+  - name: mparam
+    path: /mnt/data/workspace/moss/mparam
+
+  - name: mvisual
+    path: /mnt/data/workspace/moss/mvisual
+
+  # ===== MOSS-Drive Application Nodes =====
+  
+  - name: moss_drive_proto
+    path: proto
+    build:
+      type: library
+      
+  - name: perception_node
+    path: src/perception_node
+    dependencies:
+      local: [mcom, mlog, moss_drive_proto]
+      
+  - name: localization_node
+    path: src/localization_node
+    dependencies:
+      local: [mcom, mlog]
+      
+  - name: planning_node
+    path: src/planning_node
+    dependencies:
+      local: [mcom, mlog, perception_node, localization_node]
+      
+  - name: control_node
+    path: src/control_node
+    dependencies:
+      local: [mcom, mlog, planning_node]
+      
+  - name: safety_monitor_node
+    path: src/safety_monitor_node
+    dependencies:
+      local: [mcom, mlog, msafety, perception_node, localization_node, control_node]
+      
+  - name: visualization_node
+    path: src/visualization_node
+    dependencies:
+      local: [mcom, mlog, mvisual, perception_node, localization_node, planning_node, control_node]

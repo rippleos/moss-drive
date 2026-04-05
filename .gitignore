@@ -1,0 +1,32 @@
+# Build directories
+build/
+proto/build/
+
+# CMake files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile*
+CTestTestfile.cmake
+*.cmake
+
+# Compiled output
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+
+# Generated protobuf files
+generated/
+*.pb.cc
+*.pb.h
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

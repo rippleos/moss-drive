@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package moss_drive;
+
+// 标准消息头
+message Header {
+    uint64 timestamp_ns = 1;      // 纳秒时间戳
+    string frame_id = 2;         // 坐标系ID
+    uint32 sequence = 3;         // 序列号
+}
+
+// 检测到的障碍物
+message Object {
+    bytes id = 1;
+    float x = 2;              // 相对位置 X (m)
+    float y = 3;              // 相对位置 Y (m)
+    float z = 4;              // 相对位置 Z (m)
+    float velocity_x = 5;    // 速度 X (m/s)
+    float velocity_y = 6;    // 速度 Y (m/s)
+    float length = 7;        // 长度 (m)
+    float width = 8;         // 宽度 (m)
+    float height = 9;        // 高度 (m)
+    float heading = 10;      // 朝向角 (rad)
+    string type = 11;          // 障碍物类型: car, pedestrian, cyclist, unknown
+    float confidence = 12;    // 置信度
+}
+
+// 检测到的车道线
+message LaneLine {
+    repeated float x = 1;     // 点X坐标
+    repeated float y = 2;     // 点Y坐标
+    float confidence = 3;    // 置信度
+    int32 line_id = 4;          // 车道线ID
+}
+
+// 路径点
+message Waypoint {
+    double x = 1;
+    double y = 2;
+    float velocity = 3;       // 推荐速度 (m/s)
+    float acceleration = 4;    // 推荐加速度 (m/s²)
+    float curvature = 5;      // 曲率
+}
+
+// 轨迹类型
+enum TrajectoryType {
+    TRAJECTORY_TYPE_UNKNOWN = 0;
+    TRAJECTORY_TYPE_EMERGENCY = 1;     // 紧急停车
+    TRAJECTORY_TYPE_LANE_KEEPING = 2;  // 车道保持
+    TRAJECTORY_TYPE_LANE_CHANGE = 3;   // 换道
+    TRAJECTORY_TYPE_TURNING = 4;       // 转弯
+}
