@@ -1,0 +1,124 @@
+{
+    "system_name": "moss_drive",
+    "domain_id": "0",
+    "groups": [
+        {
+            "name": "sensing",
+            "depends_on": []
+        },
+        {
+            "name": "perception_stack",
+            "depends_on": ["sensing"]
+        },
+        {
+            "name": "planning_control",
+            "depends_on": ["perception_stack"]
+        },
+        {
+            "name": "monitoring",
+            "depends_on": ["sensing", "planning_control"]
+        },
+        {
+            "name": "visualization",
+            "depends_on": ["planning_control"]
+        }
+    ],
+    "nodes": [
+        {
+            "name": "perception_node",
+            "executable": "./build/src/perception_node/perception_node",
+            "arguments": [],
+            "depends_on": [],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 1,
+            "group": "sensing",
+            "env": {
+                "NODE_NAME": "perception",
+                "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "localization_node",
+            "executable": "./build/src/localization_node/localization_node",
+            "arguments": [],
+            "depends_on": [],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 2,
+            "group": "sensing",
+            "env": {
+                "NODE_NAME": "localization",
+                "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "planning_node",
+            "executable": "./build/src/planning_node/planning_node",
+            "arguments": [],
+            "depends_on": ["perception_node", "localization_node"],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 3,
+            "group": "perception_stack",
+            "env": {
+                "NODE_NAME": "planning",
+                "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "control_node",
+            "executable": "./build/src/control_node/control_node",
+            "arguments": [],
+            "depends_on": ["planning_node"],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 4,
+            "group": "planning_control",
+            "env": {
+                "NODE_NAME": "control",
+                "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "safety_monitor_node",
+            "executable": "./build/src/safety_monitor_node/safety_monitor_node",
+            "arguments": [],
+            "depends_on": ["perception_node", "localization_node", "control_node"],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 5,
+            "group": "monitoring",
+            "env": {
+                "NODE_NAME": "safety_monitor",
+                "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "visualization_node",
+            "executable": "./build/src/visualization_node/visualization_node",
+            "arguments": [],
+            "depends_on": ["perception_node", "localization_node", "planning_node", "control_node"],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": true,
+            "node_id": 6,
+            "group": "visualization",
+            "env": {
+                "NODE_NAME": "visualization",
+                "DOMAIN_ID": "0"
+            }
+        }
+    ]
+}
