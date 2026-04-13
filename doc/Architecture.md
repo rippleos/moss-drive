@@ -343,7 +343,7 @@ moss-drive/
 - [ ] Service 调用成功
 - [ ] Safety Monitor 能检测异常并发布告警
 - [ ] Visualization 能显示所有数据
-- [ ] `moss-build build -c moss.yaml` 能构建整个项目
+- [ ] `mbuild build -c moss.yaml` 能构建整个项目
 - [ ] `mlaunch -c launch/moss_drive.launch` 能一键启动
 
 ---
