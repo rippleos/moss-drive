@@ -4,6 +4,10 @@ project(localization_node)
 set(SOURCES node_main.cpp)
 add_executable(localization_node ${SOURCES})
 
+target_include_directories(localization_node PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+)
+
 if(MOSS_AVAILABLE)
     target_link_libraries(localization_node
         Threads::Threads

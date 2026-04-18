@@ -7,11 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # =============================================================================
 # MOSS Configuration
 # =============================================================================
-# MOSS_ROOT: Root directory of MOSS project (contains all moss modules)
+# MOSS_ROOT: Root directory of MOSS middleware (contains dist/ with deployed libs)
 # =============================================================================
 
 if(NOT DEFINED MOSS_ROOT)
-    set(MOSS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../moss" CACHE PATH "MOSS project root")
+    set(MOSS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../moss" CACHE PATH "MOSS project root")
 endif()
 
 message(STATUS "MOSS_ROOT: ${MOSS_ROOT}")
@@ -29,22 +29,10 @@ else()
     message(STATUS "Building with MOSS dependencies")
     set(MOSS_AVAILABLE TRUE)
 
-    # CMAKE_PREFIX_PATH lets find_package locate each module's cmake config
-    # Each module's cmake config lives in <module>/build/cmake/<module>Config.cmake
+    # CMAKE_PREFIX_PATH points to deployed cmake configs
+    # After: cd moss && mbuild build && mbuild deploy ./dist
     set(CMAKE_PREFIX_PATH
-        "${MOSS_ROOT}/mshm/build"
-        "${MOSS_ROOT}/mdds/build"
-        "${MOSS_ROOT}/mlog/build"
-        "${MOSS_ROOT}/msafety/build"
-        "${MOSS_ROOT}/mruntime/build"
-        "${MOSS_ROOT}/msomeip/build"
-        "${MOSS_ROOT}/mparam/build"
-        "${MOSS_ROOT}/mcom/build"
-        "${MOSS_ROOT}/mrouting/build"
-        "${MOSS_ROOT}/mlaunch/build"
-        "${MOSS_ROOT}/mvisual/build"
-        "${MOSS_ROOT}/proto/build"
-        "${MOSS_ROOT}"
+        "${MOSS_ROOT}/dist/cmake"
         CACHE PATH "Search paths for moss cmake configs"
     )
 

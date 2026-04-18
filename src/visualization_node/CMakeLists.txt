@@ -4,6 +4,10 @@ project(visualization_node)
 set(SOURCES node_main.cpp)
 add_executable(visualization_node ${SOURCES})
 
+target_include_directories(visualization_node PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+)
+
 if(MOSS_AVAILABLE)
     target_link_libraries(visualization_node
         Threads::Threads

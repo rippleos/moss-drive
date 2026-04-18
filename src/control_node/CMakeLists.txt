@@ -4,6 +4,10 @@ project(control_node)
 set(SOURCES node_main.cpp)
 add_executable(control_node ${SOURCES})
 
+target_include_directories(control_node PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+)
+
 if(MOSS_AVAILABLE)
     target_link_libraries(control_node
         Threads::Threads

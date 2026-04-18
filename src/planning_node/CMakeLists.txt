@@ -4,6 +4,10 @@ project(planning_node)
 set(SOURCES node_main.cpp)
 add_executable(planning_node ${SOURCES})
 
+target_include_directories(planning_node PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+)
+
 if(MOSS_AVAILABLE)
     target_link_libraries(planning_node
         Threads::Threads
