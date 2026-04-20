@@ -7,8 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # =============================================================================
 # MOSS Configuration
 # =============================================================================
-# MOSS_ROOT: Root directory of MOSS middleware (contains dist/ with deployed libs)
-# =============================================================================
 
 if(NOT DEFINED MOSS_ROOT)
     set(MOSS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../moss" CACHE PATH "MOSS project root")
@@ -21,6 +19,7 @@ message(STATUS "MOSS_ROOT: ${MOSS_ROOT}")
 # =============================================================================
 
 option(SIMULATION_MODE "Build simulation nodes without MOSS dependencies" OFF)
+option(ENABLE_METRICS "Enable mperf metrics collection" ON)
 
 if(SIMULATION_MODE)
     message(STATUS "Building in SIMULATION MODE (no MOSS dependencies)")
@@ -29,8 +28,6 @@ else()
     message(STATUS "Building with MOSS dependencies")
     set(MOSS_AVAILABLE TRUE)
 
-    # CMAKE_PREFIX_PATH points to deployed cmake configs
-    # After: cd moss && mbuild build && mbuild deploy ./dist
     set(CMAKE_PREFIX_PATH
         "${MOSS_ROOT}/dist/cmake"
         CACHE PATH "Search paths for moss cmake configs"
@@ -43,10 +40,15 @@ else()
     find_package(mruntime REQUIRED)
     find_package(mlog REQUIRED)
     find_package(mcom REQUIRED)
+
+    if(ENABLE_METRICS)
+        find_package(mperf REQUIRED)
+        message(STATUS "mperf metrics enabled")
+    endif()
 endif()
 
 # =============================================================================
-# Global Include Paths (for proto generation)
+# Global Include Paths
 # =============================================================================
 
 include_directories(
@@ -81,6 +83,10 @@ add_subdirectory(src/control_node)
 add_subdirectory(src/safety_monitor_node)
 add_subdirectory(src/visualization_node)
 
+if(NOT SIMULATION_MODE AND ENABLE_METRICS)
+    add_subdirectory(src/metrics_node)
+endif()
+
 # =============================================================================
 # Install Targets
 # =============================================================================
@@ -94,3 +100,7 @@ install(TARGETS
     visualization_node
     RUNTIME DESTINATION bin
 )
+
+if(NOT SIMULATION_MODE AND ENABLE_METRICS)
+    install(TARGETS metrics_node RUNTIME DESTINATION bin)
+endif()

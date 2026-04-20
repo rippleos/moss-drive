@@ -1,0 +1,14 @@
+{
+    "enabled": true,
+    "prometheus_port": 9090,
+    "collect_interval_ms": 5000,
+    "collectors": {
+        "topic": true,
+        "node": true,
+        "system": true
+    },
+    "export": {
+        "prometheus": true,
+        "log": false
+    }
+}

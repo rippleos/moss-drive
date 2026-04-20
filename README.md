@@ -1,6 +1,6 @@
 # MOSS-Drive 自动驾驶中间件示例
 
-基于 MOSS 中间件的自动驾驶系统演示，包含感知、定位、规划、控制、安全监控和可视化 6 个节点。
+基于 MOSS 中间件的自动驾驶系统演示，包含感知、定位、规划、控制、安全监控、可视化和指标监控 7 个节点。
 
 ## 项目结构
 
@@ -12,10 +12,13 @@ moss-drive/
 │   ├── planning_node/         # 规划节点
 │   ├── control_node/         # 控制节点
 │   ├── safety_monitor_node/  # 安全监控节点
-│   └── visualization_node/    # 可视化节点
+│   ├── visualization_node/    # 可视化节点
+│   └── metrics_node/          # 指标监控节点 (Prometheus)
 ├── proto/                     # Protobuf 消息定义
 ├── include/                   # 公共头文件
 ├── config/                    # 配置文件
+│   ├── moss_drive.json       # 节点启动配置
+│   └── metrics.json          # 指标配置
 ├── launch/                    # 启动文件
 ├── build/                     # 构建目录
 └── doc/                       # 架构文档
@@ -174,6 +177,42 @@ ipcrm -a # 清理所有共享内存 (需root)
 1. 在 `proto/moss_drive.proto` 中定义消息
 2. 重新编译 proto 库
 3. 在节点中使用 `node->create_publisher<T>()` 或 `node->create_subscriber<T>()`
+
+## 性能监控 (mperf)
+
+MOSS-Drive 集成了 mperf 性能监控模块，提供 Prometheus 格式的指标导出。
+
+### 启动指标监控
+
+```bash
+# 启动 metrics_node
+./build/src/metrics_node/metrics_node &
+
+# 访问 Prometheus 指标
+curl http://localhost:9090/metrics
+```
+
+### 可用指标
+
+| 指标名 | 类型 | 说明 |
+|--------|------|------|
+| `moss_topic_published_bytes_total` | Counter | 发布的总字节数 |
+| `moss_topic_subscribed_bytes_total` | Counter | 订阅的总字节数 |
+| `moss_topic_latency_seconds` | Histogram | Topic 延迟分布 |
+| `moss_node_state` | Gauge | 节点状态 |
+| `moss_node_health_status` | Gauge | 节点健康状态 |
+| `moss_process_cpu_percent` | Gauge | 进程 CPU 使用率 |
+| `moss_process_memory_bytes` | Gauge | 进程内存使用 |
+
+### Prometheus 配置
+
+```yaml
+# prometheus.yml
+scrape_configs:
+  - job_name: 'moss_drive'
+    static_configs:
+      - targets: ['localhost:9090']
+```
 
 ## 架构文档
 

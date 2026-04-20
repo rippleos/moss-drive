@@ -21,6 +21,10 @@
         {
             "name": "visualization",
             "depends_on": ["planning_control"]
+        },
+        {
+            "name": "metrics",
+            "depends_on": []
         }
     ],
     "nodes": [
@@ -118,6 +122,23 @@
             "env": {
                 "NODE_NAME": "visualization",
                 "DOMAIN_ID": "0"
+            }
+        },
+        {
+            "name": "metrics_node",
+            "executable": "./build/src/metrics_node/metrics_node",
+            "arguments": [],
+            "depends_on": [],
+            "respawn": true,
+            "respawn_delay_ms": 1000,
+            "respawn_max_attempts": 3,
+            "required": false,
+            "node_id": 7,
+            "group": "metrics",
+            "env": {
+                "NODE_NAME": "metrics",
+                "DOMAIN_ID": "0",
+                "PROMETHEUS_PORT": "9090"
             }
         }
     ]
