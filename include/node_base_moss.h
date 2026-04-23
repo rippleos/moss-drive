@@ -170,11 +170,11 @@ protected:
 
 private:
     void initMOSS() {
-        mlog::LoggerConfig log_config;
+        moss::mlog::LoggerConfig log_config;
         log_config.name = node_name_;
-        log_config.level = mlog::LogLevel::Info;
+        log_config.level = moss::mlog::LogLevel::Info;
         log_config.async = false;
-        logger_ = mlog::LoggerFactory::instance().create_logger(log_config);
+        logger_ = moss::mlog::LoggerFactory::instance().create_logger(log_config);
 
         moss_node_ = moss::mcom::Node::create(node_name_, 0);
         running_ = true;
@@ -183,7 +183,7 @@ private:
         node_collector_.record_event(moss::mperf::NodeEvent::INIT_END);
     }
 
-    std::shared_ptr<mlog::Logger> logger_;
+    std::shared_ptr<moss::mlog::Logger> logger_;
     std::shared_ptr<moss::mcom::Node> moss_node_;
 
     moss::mperf::TopicCollector topic_collector_;

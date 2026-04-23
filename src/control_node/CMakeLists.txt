@@ -16,6 +16,7 @@ if(MOSS_AVAILABLE)
         mdds::mdds
         mruntime::mruntime
         mlog::mlog
+        mperf::mperf
         moss_drive_proto
         protobuf::libprotobuf
     )

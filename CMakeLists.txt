@@ -24,14 +24,33 @@ option(ENABLE_METRICS "Enable mperf metrics collection" ON)
 if(SIMULATION_MODE)
     message(STATUS "Building in SIMULATION MODE (no MOSS dependencies)")
     set(MOSS_AVAILABLE FALSE)
+    find_package(Threads REQUIRED)
+    find_package(Protobuf REQUIRED)
 else()
     message(STATUS "Building with MOSS dependencies")
     set(MOSS_AVAILABLE TRUE)
 
     set(CMAKE_PREFIX_PATH
-        "${MOSS_ROOT}/dist/cmake"
+        "${MOSS_ROOT}/build/mshm/lib/cmake/mshm"
+        "${MOSS_ROOT}/build/mdds/lib/cmake/mdds"
+        "${MOSS_ROOT}/build/mruntime/lib/cmake/mruntime"
+        "${MOSS_ROOT}/build/mlog/lib/cmake/mlog"
+        "${MOSS_ROOT}/build/mcom/lib/cmake/mcom"
+        "${MOSS_ROOT}/build/mperf/lib/cmake/mperf"
+        "${MOSS_ROOT}/build/mperf"
         CACHE PATH "Search paths for moss cmake configs"
     )
+
+    # Add MOSS proto include path
+    include_directories("${MOSS_ROOT}/moss/proto/include")
+
+    # Add MOSS build include paths
+    include_directories(
+        "${MOSS_ROOT}/build/mperf/include"
+    )
+
+    # Define mock prometheus for mperf
+    add_compile_definitions(MPERF_USE_MOCK_PROMETHEUS)
 
     find_package(Threads REQUIRED)
     find_package(Protobuf REQUIRED)
@@ -40,6 +59,7 @@ else()
     find_package(mruntime REQUIRED)
     find_package(mlog REQUIRED)
     find_package(mcom REQUIRED)
+    find_package(mperf REQUIRED)
 
     if(ENABLE_METRICS)
         find_package(mperf REQUIRED)
