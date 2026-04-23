@@ -149,10 +149,9 @@ sudo apt-get install cmake build-essential protobuf-compiler libprotobuf-dev
 
 ### Q: MOSS 模式找不到库
 
-检查 MOSS_ROOT 路径是否正确，库文件是否已编译:
+设置 LD_LIBRARY_PATH:
 ```bash
-ls -la $MOSS_ROOT/mcom/build/libmcom.so
-ls -la $MOSS_ROOT/mdds/build/src/libmdds.so
+export LD_LIBRARY_PATH="/path/to/moss/build/*/lib:${LD_LIBRARY_PATH}"
 ```
 
 ### Q: 运行节点时显示 "Killed"
